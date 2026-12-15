@@ -5,16 +5,15 @@
 - Upstream: https://github.com/ThirteenAG/WidescreenFixesPack
 - Release asset: `releases/download/scc/SplinterCellConviction.FusionFix.zip`
 - Asset SHA256: `ebc392c5f5e1ade0d160dfcf0325c53cc528b8683e1c3c7df115f12e91015e3c`
-- Internal ASI: 4,985,504 B, SHA256 `41291418…`, ProductVersion
-  `04.10.2026.2255-dc0127d`
+- Internal ASI: 4,985,504 B / `41291418…`, ProductVersion `04.10.2026.2255-dc0127d`
 - Commit: `dc0127d8dab36cc7b9f5ee996f2560250106e36a`
 
-`upstream-dc0127d/` is an unmodified source snapshot of that commit.
-`modified-dc0127d/` is the same snapshot with the loose-subtitle patch applied.
+`upstream-dc0127d/` is an unmodified snapshot. `modified-dc0127d/` is the same
+snapshot with `patches/fusionfix_dc0127d_permap_tempmap.patch` applied.
 
-## Modification: loose subtitles under Localization/Maps
+## Loose subtitles
 
-`FileManager.ixx` now records the current level stem from its `.unr` request and
+`FileManager.ixx` records the current level stem from its `.unr` request and
 resolves `TempMap.xml` / `TempMap<lang>.xml` / `.locinfo` from:
 
 ```text
@@ -22,14 +21,11 @@ update/data/Localization/Maps/<map>/<exact file>
 update/data/Localization/Maps/<map>.xml            (flat fallback)
 ```
 
-It does not fall back to a global `TempMap*.xml`. Other loose-file overrides
-are unchanged.
-
-Patch: `patches/fusionfix_dc0127d_permap_tempmap.patch`.
+No global `TempMap*.xml` fallback. Other overrides unchanged.
 
 ## Build
 
-Clone upstream at `dc0127d`, initialize submodules (`external/injector`,
+Clone upstream at `dc0127d`, init submodules (`external/injector`,
 `external/inireader`, `external/hooking`, `external/spdlog`,
 `external/modutils`, `external/minidx9`, `external/filewatch`), apply the
 patch, then:
@@ -41,7 +37,5 @@ patch, then:
     /t:Build /p:Configuration=Release /p:Platform=Win32 /m
 ```
 
-Expected modified ASI: 1,361,408 B, SHA256
-`aeffcd0ca31f5d54dbcec2729fe245241874b5f65ebda68b0073758bfabc4fc9`.
-
+Expected modified ASI: 1,361,408 B / `aeffcd0c…`.
 FusionFix is MIT-licensed; see `upstream-dc0127d/license`.

@@ -15,16 +15,10 @@ Output:
 <game>\src\system\dump\SC5Guard_crash_<time>_<pid>.txt
 ```
 
-## What it logs
-
-- game exe path, command line, PID, loaded modules;
-- FusionFix ASI / ini / cfg, UAL `dinput8.dll`, Xidi `version.dll`
-  (size, version, SHA256);
-- `update/data/Localization/Maps` presence, `*.xml` count, first 40 names;
-- old `update/maps` leftovers;
-- DLL load notifications for FusionFix / Xidi / UAL.
-
-Unhandled exceptions produce a minidump and a short text summary.
+Logs: game exe/command line/PID/modules; FusionFix ASI/ini/cfg, UAL
+`dinput8.dll`, Xidi `version.dll` (size/version/SHA256);
+`update/data/Localization/Maps` state and `*.xml` count; DLL load events.
+Unhandled exceptions produce a minidump and text summary.
 
 ## Build
 

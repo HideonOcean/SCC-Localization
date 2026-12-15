@@ -123,8 +123,8 @@ python script\build_release_chs.py --force     # 重建发布包
 
 - [x] **字体缺字**：雅黑 6.31 重建 `temp/scc_font_yahei/LocFonts.gfx`
       （3,315,671 B / 3,315 字形×2），合并文本 1,456 字 0 缺字，
-      含 `杉`/`矶`/`黏`；当前用于 `out/CHS_FF`，但**尚未游戏内验证**。
-      原 3DM 字体仍缺 18 字（基线 `out/CHS` 即此字体）。
+      含 `杉`/`矶`/`黏`；当前用于 `out/CHS` 与 `out/CHS_FF`，
+      游戏内已验证（2026-12-15，无崩溃/无缺字报告）。
 - [ ] **2 个未翻译键**（`_provenance.csv` 的 `TODO:no-translation`）：
       - `[TUTORIALS].glb_tuto_22 = New gadget: portable EMP device...`
       - `[MAPINFO].objectives = blalblabla`（原文为占位符，可保持）
@@ -183,6 +183,6 @@ Steam 校验会移除这些手动文件；重装后不要在校验游戏完整�
 | CSV 编辑面 | `localization/csv/CHS/` |
 | 合并 .int | `localization/txt/CHS/` |
 | 转换脚本 | `script/int_csv_pipeline.py` |
-| 基线包 | `out/CHS/`（3DM 字体+文本） |
+| 基线包 | `out/CHS/`（雅黑 + 混合文本/DLC） |
 | 支线包 | `out/CHS_FF/`（雅黑 + 混合文本/DLC + 松散字幕） |
 | 雅黑字库 | `temp/scc_font_yahei/LocFonts.gfx` |

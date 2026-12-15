@@ -58,17 +58,6 @@ docs/                    分析、DLC、工作流、发布包说明
 `update/data/Localization/Maps` 状态与 `*.xml` 数量、DLL 加载事件；
 未处理异常写 MiniDump。
 
-### 构建
-
-```powershell
-# SC5Guard
-cmd /c guard\build_sc5guard.bat
-
-# FusionFix：上游 dc0127d + patch，见 fusionfix/README.md
-```
-
-发布包构建需要本地游戏资产与 3DM/官方繁体文本，仓库不包含这些内容。
-
 ### 参考与帮助
 
 - [ThirteenAG/WidescreenFixesPack](https://github.com/ThirteenAG/WidescreenFixesPack)
@@ -149,18 +138,6 @@ under `src/system/scripts/`; no ini/cfg is required.
 It records FusionFix/UAL/Xidi versions and SHA256, loaded modules,
 `update/data/Localization/Maps` state and `*.xml` count, and DLL load events.
 Unhandled exceptions produce a minidump.
-
-### Build
-
-```powershell
-cmd /c guard\build_sc5guard.bat
-```
-
-For FusionFix, apply `fusionfix/patches/` to the upstream `dc0127d` source;
-see `fusionfix/README.md`.
-
-Release packaging requires local game assets and the 3DM/official text packs,
-which are not included in this repository.
 
 ### References / help
 
