@@ -1,0 +1,112 @@
+diff --git a/source/SplinterCellConviction.FusionFix/FileManager.ixx b/source/SplinterCellConviction.FusionFix/FileManager.ixx
+index e1eedbf..2effbf3 100644
+--- a/source/SplinterCellConviction.FusionFix/FileManager.ixx
++++ b/source/SplinterCellConviction.FusionFix/FileManager.ixx
+@@ -258,6 +258,90 @@ namespace FileLoader
+     int* (__stdcall* NormalizeName)(FString* out, const char* path, int32_t packagesByName) = nullptr; // the name linear tables use
+     void(__thiscall* FStringDestructor)(FString* string) = nullptr;
+ 
++    // The level package the game loaded last, from its .unr request. Tempmap.xml has the same name in every level UMD,
++    // so the map is what tells the per-level override folders apart.
++    std::mutex mapMutex;
++    std::string currentMap;
++
++    bool LooksLikeLevel(std::string_view name)
++    {
++        auto digit = [](char c) { return c >= '0' && c <= '9'; };
++        if (name.size() >= 3 && digit(name[0]) && digit(name[1]) && name[2] == '_')
++            return true;
++        if (name.size() >= 4 && (name[0] == 'C' || name[0] == 'c' || name[0] == 'T' || name[0] == 't') &&
++            digit(name[1]) && digit(name[2]) && name[3] == '_')
++            return true;
++        return false;
++    }
++
++    std::string MapNameFromPackage(std::string_view path)
++    {
++        auto slash = path.find_last_of("\\/");
++        auto file = path.substr(slash == std::string_view::npos ? 0 : slash + 1);
++        if (file.size() <= 4 || _strnicmp(file.data() + file.size() - 4, ".unr", 4) != 0)
++            return {};
++
++        auto name = std::string(file.substr(0, file.size() - 4));
++        return LooksLikeLevel(name) ? name : std::string();
++    }
++
++    // TempMap.xml, TempMap<language>.xml, or TempMap*.xml.locinfo, with or without a directory.
++    bool IsTempmapRequest(std::string_view path, std::string& file)
++    {
++        auto slash = path.find_last_of("\\/");
++        auto name = path.substr(slash == std::string_view::npos ? 0 : slash + 1);
++        if (name.size() < 8 || _strnicmp(name.data(), "TempMap", 7) != 0)
++            return false;
++
++        auto base = name;
++        if (base.size() > 8 && _stricmp(std::string(base.substr(base.size() - 8)).c_str(), ".locinfo") == 0)
++            base = base.substr(0, base.size() - 8);
++
++        if (base.size() < 11 || _stricmp(std::string(base.substr(base.size() - 4)).c_str(), ".xml") != 0)
++            return false;
++
++        // "TempMap.xml" (0) or "TempMapint.xml" (3); longer names are unrelated files.
++        auto language = base.substr(7, base.size() - 11);
++        if (language.size() > 3)
++            return false;
++
++        file.assign(name);
++        return true;
++    }
++
++    // Strict per-map lookup under data\Localization\Maps; no global TempMap*.xml fallback.
++    //   data\Localization\Maps\<map>\<exact file>  (per-map folder)
++    //   data\Localization\Maps\<map>.xml           (flat file for any TempMap*.xml request)
++    const char* ResolveTempmapOverride(const std::string& file)
++    {
++        std::string map;
++        {
++            std::lock_guard lock(mapMutex);
++            map = currentMap;
++        }
++        if (map.empty())
++            return nullptr;
++
++        thread_local std::string overridePath;
++        std::string candidate = "data\\Localization\\Maps\\" + map + "\\" + file;
++        if (GetOverloadedFilePathA(candidate.c_str(), nullptr, 0))
++        {
++            overridePath = candidate;
++            return overridePath.c_str();
++        }
++
++        if (file.size() >= 4 && _stricmp(file.c_str() + file.size() - 4, ".xml") == 0)
++        {
++            candidate = "data\\Localization\\Maps\\" + map + ".xml";
++            if (GetOverloadedFilePathA(candidate.c_str(), nullptr, 0))
++            {
++                overridePath = candidate;
++                return overridePath.c_str();
++            }
++        }
++        return nullptr;
++    }
++
+     bool starts_with_i(std::string_view str, std::string_view prefix)
+     {
+         return str.size() >= prefix.size() && _strnicmp(str.data(), prefix.data(), prefix.size()) == 0;
+@@ -319,6 +403,16 @@ namespace FileLoader
+         if (!path || !*path || !GetOverloadedFilePathA)
+             return nullptr;
+ 
++        if (auto map = MapNameFromPackage(path); !map.empty())
++        {
++            std::lock_guard lock(mapMutex);
++            currentMap = std::move(map);
++        }
++
++        std::string tempmapFile;
++        if (IsTempmapRequest(path, tempmapFile))
++            return ResolveTempmapOverride(tempmapFile);
++
+         if (bBlacklistControlScheme)
+         {
+             if (auto blacklistPath = BlacklistControlsOverride(path))
